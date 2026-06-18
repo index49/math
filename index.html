@@ -5,6 +5,41 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Timed Math Quiz</title>
     <style>
+    /* Styles for the mini leaderboard on the results page */
+    .mini-leaderboard {
+        margin-top: 15px;
+        border-top: 1px dashed #ccc;
+        padding-top: 15px;
+    }
+    .mini-leaderboard h3 {
+        margin: 0 0 10px 0;
+        font-size: 1.1rem;
+        color: #333;
+    }
+    .mini-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+    }
+    .mini-table th, .mini-table td {
+        padding: 6px;
+        text-align: left;
+        border-bottom: 1px solid #eee;
+    }
+    .mini-table th { color: #666; font-weight: normal; }
+    .btn-view-all {
+        display: block;
+        text-align: center;
+        background-color: #17a2b8;
+        color: white;
+        padding: 8px;
+        text-decoration: none;
+        border-radius: 4px;
+        margin-top: 15px;
+        font-size: 0.95rem;
+        font-weight: bold;
+    }
+    .btn-view-all:hover { background-color: #138496; }
         body {
             font-family: Arial, sans-serif;
             background-color: #f4f7f6;
@@ -227,50 +262,105 @@
     // Event listener for form submission
     document.getElementById('quizForm').addEventListener('submit', async function(e) {
         e.preventDefault(); 
-        
         endTime = new Date();
         const timeElapsedSeconds = Math.round((endTime - startTime) / 1000);
         
         let score = 0;
         questionsData.forEach((q, index) => {
             const userAnswer = parseInt(document.getElementById(`q${index}`).value, 10);
-            if (userAnswer === q.answer) {
-                score++;
-            }
+            if (userAnswer === q.answer) score++;
         });
 
-        // Hide the quiz form
         document.getElementById('quizForm').style.display = 'none';
 
-        // Render UI baseline results early
         const resultDiv = document.getElementById('result');
         resultDiv.style.display = 'block';
-        resultDiv.className = (score >= 7) ? 'success' : 'fail';
+        resultDiv.className = (score >= 35) ? 'success' : 'fail'; // Updated pass mark for 50 questions
+        
+        // Render base score layout
         resultDiv.innerHTML = `
             <strong>Test Complete, ${userName}!</strong><br>
             • Score: <b>${score} out of ${TOTAL_QUESTIONS}</b><br>
             • Time Taken: <b>${timeElapsedSeconds} seconds</b><br>
-            <span id="dbStatus" class="saving-text">Saving score securely to the cloud...</span>
+            <div id="miniLeaderboardArea">
+                <span class="saving-text">Saving score & checking rank...</span>
+            </div>
         `;
         
-        // 4. Write data to Firebase Firestore Database
         try {
+            // 1. Upload score to Firestore
             await addDoc(collection(db, "quiz_scores"), {
                 name: userName,
                 score: score,
-                totalQuestions: TOTAL_QUESTIONS,
                 timeSeconds: timeElapsedSeconds,
                 timestamp: new Date()
             });
+
+            // Cache your results for the full leaderboard page
+            sessionStorage.setItem('lastScore', score);
+            sessionStorage.setItem('lastTime', timeElapsedSeconds);
+
+            // 2. Fetch records and build the mini table
+            import { getDocs, query } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+            const q = query(collection(db, "quiz_scores"));
+            const querySnapshot = await getDocs(q);
             
-            document.getElementById('dbStatus').innerHTML = "✅ Score successfully saved to Leaderboard database!";
-            document.getElementById('dbStatus').style.color = "#155724";
+            let scoresArray = [];
+            querySnapshot.forEach((doc) => { scoresArray.push(doc.data()); });
+
+            // Sort by highest score, then fastest time
+            scoresArray.sort((a, b) => {
+                if (b.score !== a.score) return b.score - a.score;
+                return a.timeSeconds - b.timeSeconds;
+            });
+
+            // Take just the top 3 scores
+            const topThree = scoresArray.slice(0, 3);
+
+            // Generate the mini table HTML string
+            let rowsHtml = "";
+            let rank = 1;
+            topThree.forEach((data) => {
+                rowsHtml += `
+                    <tr>
+                        <td><b>#${rank}</b></td>
+                        <td>${data.name}</td>
+                        <td>${data.score}/50</td>
+                        <td>${data.timeSeconds}s</td>
+                    </tr>
+                `;
+                rank++;
+            });
+
+            // Inject table structure into the result div
+            document.getElementById('miniLeaderboardArea').innerHTML = `
+                <div class="mini-leaderboard">
+                    <h3>🏆 Top 3 Leaders</h3>
+                    <table class="mini-table">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Name</th>
+                                <th>Score</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rowsHtml}
+                        </tbody>
+                    </table>
+                    <a href="leaderboard.html" class="btn-view-all">View Full Leaderboard &rarr;</a>
+                </div>
+            `;
+
         } catch (error) {
-            console.error("Firebase save error: ", error);
-            document.getElementById('dbStatus').innerHTML = "⚠️ Finished, but failed to upload score to cloud.";
-            document.getElementById('dbStatus').style.color = "#721c24";
+            console.error("Firebase error: ", error);
+            document.getElementById('miniLeaderboardArea').innerHTML = `
+                <a href="leaderboard.html" class="btn-view-all">Go to Full Leaderboard &rarr;</a>
+            `;
         }
     });
+
 </script>
 
 </body>
