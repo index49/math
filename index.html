@@ -5,41 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Timed Math Quiz</title>
     <style>
-    /* Styles for the mini leaderboard on the results page */
-    .mini-leaderboard {
-        margin-top: 15px;
-        border-top: 1px dashed #ccc;
-        padding-top: 15px;
-    }
-    .mini-leaderboard h3 {
-        margin: 0 0 10px 0;
-        font-size: 1.1rem;
-        color: #333;
-    }
-    .mini-table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 0.9rem;
-    }
-    .mini-table th, .mini-table td {
-        padding: 6px;
-        text-align: left;
-        border-bottom: 1px solid #eee;
-    }
-    .mini-table th { color: #666; font-weight: normal; }
-    .btn-view-all {
-        display: block;
-        text-align: center;
-        background-color: #17a2b8;
-        color: white;
-        padding: 8px;
-        text-decoration: none;
-        border-radius: 4px;
-        margin-top: 15px;
-        font-size: 0.95rem;
-        font-weight: bold;
-    }
-    .btn-view-all:hover { background-color: #138496; }
         body {
             font-family: Arial, sans-serif;
             background-color: #f4f7f6;
@@ -57,82 +22,69 @@
             width: 100%;
             text-align: center;
         }
-        h1 {
-            color: #333;
-            margin-bottom: 20px;
-        }
+        h1 { color: #333; margin-bottom: 20px; }
         .question-block {
-            margin-bottom: 18px;
-            padding-bottom: 12px;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
             border-bottom: 1px solid #eee;
             text-align: left;
         }
-        label {
-            font-size: 1.1rem;
-            color: #444;
-            display: inline-block;
-            margin-bottom: 8px;
-        }
+        label { font-size: 1.1rem; color: #444; display: inline-block; margin-bottom: 8px; }
         input[type="number"] {
-            width: 80px;
-            padding: 6px;
-            font-size: 1rem;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            margin-left: 10px;
+            width: 80px; padding: 6px; font-size: 1rem;
+            border: 1px solid #ccc; border-radius: 4px; margin-left: 10px;
         }
-        /* Style for our new name input block */
-        .name-block {
-            margin: 20px 0;
-            text-align: left;
-        }
+        .name-block { margin: 20px 0; text-align: left; }
         input[type="text"] {
-            width: 100%;
-            padding: 10px;
-            font-size: 1rem;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            box-sizing: border-box;
-            margin-top: 5px;
+            width: 100%; padding: 10px; font-size: 1rem;
+            border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; margin-top: 5px;
         }
         button {
-            display: block;
-            width: 100%;
-            padding: 12px;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            font-size: 1.1rem;
-            cursor: pointer;
-            margin-top: 20px;
+            display: block; width: 100%; padding: 12px; color: white;
+            border: none; border-radius: 4px; font-size: 1.1rem; cursor: pointer; margin-top: 20px;
         }
-        .btn-start {
-            background-color: #28a745;
-        }
-        .btn-start:hover {
-            background-color: #218838;
-        }
-        .btn-submit {
-            background-color: #007BFF;
-        }
-        .btn-submit:hover {
-            background-color: #0056b3;
-        }
-        #quizForm {
-            display: none; /* Hidden until start button is clicked */
-        }
+        .btn-start { background-color: #28a745; }
+        .btn-start:hover { background-color: #218838; }
+        .btn-submit { background-color: #007BFF; }
+        .btn-submit:hover { background-color: #0056b3; }
+        #quizForm { display: none; }
+        
         #result {
-            margin-top: 20px;
-            font-size: 1.2rem;
-            padding: 15px;
-            border-radius: 4px;
-            display: none; /* Hidden until submitted */
-            text-align: left;
-            line-height: 1.5;
+            margin-top: 20px; font-size: 1.2rem; padding: 15px;
+            border-radius: 4px; display: none; text-align: left; line-height: 1.5;
         }
         .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
         .fail { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
-        .saving-text { color: #7f8c8d; font-style: italic; margin-top: 10px; }
+        .saving-text { color: #7f8c8d; font-style: italic; margin-top: 10px; display: block; }
+
+        /* Mini Leaderboard Custom Styles */
+        .mini-leaderboard {
+            margin-top: 15px;
+            border-top: 1px dashed #ccc;
+            padding-top: 15px;
+        }
+        .mini-leaderboard h3 {
+            margin: 0 0 10px 0;
+            font-size: 1.1rem;
+            color: #333;
+        }
+        .mini-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        .mini-table th, .mini-table td {
+            padding: 6px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        .mini-table th { color: #666; font-weight: normal; }
+        .btn-view-all {
+            display: block; text-align: center; background-color: #17a2b8;
+            color: white; padding: 8px; text-decoration: none;
+            border-radius: 4px; margin-top: 15px; font-size: 0.95rem; font-weight: bold;
+        }
+        .btn-view-all:hover { background-color: #138496; }
     </style>
 </head>
 <body>
@@ -141,7 +93,7 @@
     <h1>Math Test</h1>
     
     <div id="startScreen">
-        <p>You will have 10 math questions to solve (Addition, Subtraction, Multiplication, and Division).</p>
+        <p>You will have 50 math questions to solve (Addition, Subtraction, Multiplication, and Division).</p>
         
         <div class="name-block">
             <label for="username">Enter Your Name:</label>
@@ -162,9 +114,9 @@
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, getDocs, query } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-    // 2. YOUR FIREBASE CONFIGURATION (Replace with your actual keys from Firebase Console)
+    // YOUR FIREBASE CONFIGURATION
     const firebaseConfig = {
       apiKey: "AIzaSyBVKPnR3idZdenq5yPuqIX_yDFgesQjcTM",
       authDomain: "math-ec2c6.firebaseapp.com",
@@ -175,11 +127,10 @@
       measurementId: "G-H3HCPW0G9N"
     };
 
-    // 3. Initialize Firebase & Firestore
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const TOTAL_QUESTIONS = 50;
+    const TOTAL_QUESTIONS = 50; // Set up for 50 questions
     const operators = ['+', '-', '*', '/'];
     const questionsData = [];
     
@@ -193,68 +144,36 @@
 
     function buildQuiz() {
         const container = document.getElementById('questionsContainer');
-        
         for (let i = 0; i < TOTAL_QUESTIONS; i++) {
             const op = operators[Math.floor(Math.random() * operators.length)];
             let num1, num2, answer;
 
             switch (op) {
-                case '+':
-                    num1 = getRandomNumber(1, 50);
-                    num2 = getRandomNumber(1, 50);
-                    answer = num1 + num2;
-                    break;
-                case '-':
-                    num1 = getRandomNumber(20, 70);
-                    num2 = getRandomNumber(1, num1);
-                    answer = num1 - num2;
-                    break;
-                case '*':
-                    num1 = getRandomNumber(2, 12);
-                    num2 = getRandomNumber(2, 12);
-                    answer = num1 * num2;
-                    break;
-                case '/':
-                    num2 = getRandomNumber(2, 10);
-                    answer = getRandomNumber(2, 10);
-                    num1 = num2 * answer; 
-                    break;
+                case '+': num1 = getRandomNumber(1, 50); num2 = getRandomNumber(1, 50); answer = num1 + num2; break;
+                case '-': num1 = getRandomNumber(20, 70); num2 = getRandomNumber(1, num1); answer = num1 - num2; break;
+                case '*': num1 = getRandomNumber(2, 12); num2 = getRandomNumber(2, 12); answer = num1 * num2; break;
+                case '/': num2 = getRandomNumber(2, 10); answer = getRandomNumber(2, 10); num1 = num2 * answer; break;
             }
 
             questionsData.push({ num1, num2, op, answer });
 
             const questionBlock = document.createElement('div');
             questionBlock.className = 'question-block';
-
-            const label = document.createElement('label');
-            label.htmlFor = `q${i}`;
-            label.textContent = `Question ${i + 1}:  ${num1} ${op === '*' ? '×' : op === '/' ? '÷' : op} ${num2} = `;
-
-            const input = document.createElement('input');
-            input.type = 'number';
-            input.id = `q${i}`;
-            input.required = true;
-
-            questionBlock.appendChild(label);
-            questionBlock.appendChild(input);
+            questionBlock.innerHTML = `
+                <label for="q${i}">Question ${i + 1}: &nbsp; ${num1} ${op === '*' ? '×' : op === '/' ? '÷' : op} ${num2} = </label>
+                <input type="number" id="q${i}" required>
+            `;
             container.appendChild(questionBlock);
         }
     }
 
     // Event listener for the "Start Test" button
     document.getElementById('startBtn').addEventListener('click', function() {
-        // Validate name entry before starting
         const nameInput = document.getElementById('username').value.trim();
-        if (nameInput === "") {
-            alert("Please enter your name before starting the test!");
-            return;
-        }
-        
-        userName = nameInput; // Cache user name
+        if (nameInput === "") { alert("Please enter your name!"); return; }
+        userName = nameInput;
         buildQuiz();
-        
         startTime = new Date();
-        
         document.getElementById('startScreen').style.display = 'none';
         document.getElementById('quizForm').style.display = 'block';
     });
@@ -275,9 +194,8 @@
 
         const resultDiv = document.getElementById('result');
         resultDiv.style.display = 'block';
-        resultDiv.className = (score >= 35) ? 'success' : 'fail'; // Updated pass mark for 50 questions
+        resultDiv.className = (score >= 35) ? 'success' : 'fail'; 
         
-        // Render base score layout
         resultDiv.innerHTML = `
             <strong>Test Complete, ${userName}!</strong><br>
             • Score: <b>${score} out of ${TOTAL_QUESTIONS}</b><br>
@@ -296,28 +214,25 @@
                 timestamp: new Date()
             });
 
-            // Cache your results for the full leaderboard page
+            // Cache your results for the full leaderboard page redirection
             sessionStorage.setItem('lastScore', score);
             sessionStorage.setItem('lastTime', timeElapsedSeconds);
 
-            // 2. Fetch records and build the mini table
-            import { getDocs, query } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+            // 2. Fetch records for the mini leaderboard preview
             const q = query(collection(db, "quiz_scores"));
             const querySnapshot = await getDocs(q);
             
             let scoresArray = [];
             querySnapshot.forEach((doc) => { scoresArray.push(doc.data()); });
 
-            // Sort by highest score, then fastest time
+            // Sort data right inside the browser logic
             scoresArray.sort((a, b) => {
                 if (b.score !== a.score) return b.score - a.score;
                 return a.timeSeconds - b.timeSeconds;
             });
 
-            // Take just the top 3 scores
             const topThree = scoresArray.slice(0, 3);
 
-            // Generate the mini table HTML string
             let rowsHtml = "";
             let rank = 1;
             topThree.forEach((data) => {
@@ -332,7 +247,6 @@
                 rank++;
             });
 
-            // Inject table structure into the result div
             document.getElementById('miniLeaderboardArea').innerHTML = `
                 <div class="mini-leaderboard">
                     <h3>🏆 Top 3 Leaders</h3>
@@ -360,7 +274,6 @@
             `;
         }
     });
-
 </script>
 
 </body>
