@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Leaderboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .leaderboard-container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 100%;
+        }
+        h1 { text-align: center; color: #2c3e50; margin-top: 0; }
+        .recent-score-banner {
+            background-color: #e8f4f8;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 0.95rem;
+            display: none; /* Hidden unless user just came from quiz */
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            padding: 12px 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th { background-color: #f8f9fa; color: #555; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        .top-three { font-weight: bold; color: #e67e22; }
+        .btn-home {
+            display: block; text-align: center; background-color: #6c757d;
+            color: white; padding: 10px; text-decoration: none;
+            border-radius: 4px; margin-top: 25px; font-weight: bold;
+        }
+        .btn-home:hover { background-color: #5a6268; }
+        .loading { text-align: center; color: #7f8c8d; font-style: italic; }
+    </style>
+</head>
+<body>
+
+<div class="leaderboard-container">
+    <div id="recentBanner" class="recent-score-banner"></div>
+
+    <h1>🏆 Global Leaderboard</h1>
+    
+    <div id="loadingText" class="loading">Fetching records from cloud...</div>
+
+    <table id="leaderboardTable" style="display: none;">
+        <thead>
+            <tr>
+                <th>Rank</th>
+                <th>Name</th>
+                <th>Score</th>
+                <th>Time</th>
+            </tr>
+        </thead>
+        <tbody id="leaderboardBody"></tbody>
+    </table>
+
+    <a href="index.html" class="btn-home">Back to Homepage</a>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, collection, getDocs, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    // YOUR FIREBASE CONFIGURATION
+    const firebaseConfig = {
+        apiKey: "YOUR_API_KEY",
+        authDomain: "YOUR_AUTH_DOMAIN",
+        projectId: "YOUR_PROJECT_ID",
+        storageBucket: "YOUR_STORAGE_BUCKET",
+        messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+        appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // 1. Show dynamic custom banner if player just finished quiz
+    const lastScore = sessionStorage.getItem('lastScore');
+    const lastTime = sessionStorage.getItem('lastTime');
+    if (lastScore !== null && lastTime !== null) {
+        const banner = document.getElementById('recentBanner');
+        banner.innerHTML = `Your Score: <b>${lastScore}/10</b> in <b>${lastTime}s</b>. See how you rank below!`;
+        banner.style.display = 'block';
+        
+        // Clear tokens so banner doesn't persist if they click links later
+        sessionStorage.removeItem('lastScore');
+        sessionStorage.removeItem('lastTime');
+    }
+
+    // 2. Fetch data from Firestore
+    async function fetchLeaderboard() {
+        const body = document.getElementById('leaderboardBody');
+        try {
+            const q = query(
+                collection(db, "quiz_scores"), 
+                orderBy("score", "desc"), 
+                orderBy("timeSeconds", "asc"),
+                limit(10)
+            );
+            
+            const querySnapshot = await getDocs(q);
+            let rank = 1;
+
+            querySnapshot.forEach((doc) => {
+                const data = doc.data();
+                const row = document.createElement('tr');
+                const rankClass = rank <= 3 ? 'class="top-three"' : '';
+                
+                row.innerHTML = `
+                    <td ${rankClass}>${rank}</td>
+                    <td>${data.name}</td>
+                    <td>${data.score}/10</td>
+                    <td>${data.timeSeconds}s</td>
+                `;
+                body.appendChild(row);
+                rank++;
+            });
+
+            document.getElementById('loadingText').style.display = 'none';
+            document.getElementById('leaderboardTable').style.display = 'table';
+
+        } catch (error) {
+            console.error("Leaderboard loading failed: ", error);
+            document.getElementById('loadingText').innerText = "❌ Index required. Please build the index in Firebase.";
+        }
+    }
+
+    // Run on load
+    fetchLeaderboard();
+</script>
+
+</body>
+</html>
