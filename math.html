@@ -46,6 +46,20 @@
             border-radius: 4px;
             margin-left: 10px;
         }
+        /* Style for our new name input block */
+        .name-block {
+            margin: 20px 0;
+            text-align: left;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            font-size: 1rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            margin-top: 5px;
+        }
         button {
             display: block;
             width: 100%;
@@ -83,6 +97,7 @@
         }
         .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
         .fail { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .saving-text { color: #7f8c8d; font-style: italic; margin-top: 10px; }
     </style>
 </head>
 <body>
@@ -92,6 +107,12 @@
     
     <div id="startScreen">
         <p>You will have 10 math questions to solve (Addition, Subtraction, Multiplication, and Division).</p>
+        
+        <div class="name-block">
+            <label for="username">Enter Your Name:</label>
+            <input type="text" id="username" placeholder="e.g., Alex Smith" required>
+        </div>
+        
         <p>Your time starts the moment you click the button below!</p>
         <button id="startBtn" class="btn-start" type="button">Start Test</button>
     </div>
@@ -104,19 +125,37 @@
     <div id="result"></div>
 </div>
 
-<script>
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    // 2. YOUR FIREBASE CONFIGURATION (Replace with your actual keys from Firebase Console)
+    const firebaseConfig = {
+      apiKey: "AIzaSyBVKPnR3idZdenq5yPuqIX_yDFgesQjcTM",
+      authDomain: "math-ec2c6.firebaseapp.com",
+      projectId: "math-ec2c6",
+      storageBucket: "math-ec2c6.firebasestorage.app",
+      messagingSenderId: "581184743876",
+      appId: "1:581184743876:web:98ba7fe4c3e17a3c725c91",
+      measurementId: "G-H3HCPW0G9N"
+    };
+
+    // 3. Initialize Firebase & Firestore
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
     const TOTAL_QUESTIONS = 10;
     const operators = ['+', '-', '*', '/'];
     const questionsData = [];
     
     let startTime;
     let endTime;
+    let userName = "";
 
     function getRandomNumber(min, max) {
         return Math.floor(Math.random() * (max - min + 1)) + min;
     }
 
-    // Generate the questions data structure and HTML
     function buildQuiz() {
         const container = document.getElementById('questionsContainer');
         
@@ -169,25 +208,27 @@
 
     // Event listener for the "Start Test" button
     document.getElementById('startBtn').addEventListener('click', function() {
-        // Build the quiz UI
+        // Validate name entry before starting
+        const nameInput = document.getElementById('username').value.trim();
+        if (nameInput === "") {
+            alert("Please enter your name before starting the test!");
+            return;
+        }
+        
+        userName = nameInput; // Cache user name
         buildQuiz();
         
-        // Record the start timestamp
         startTime = new Date();
         
-        // Toggle view visibility
         document.getElementById('startScreen').style.display = 'none';
         document.getElementById('quizForm').style.display = 'block';
     });
 
     // Event listener for form submission
-    document.getElementById('quizForm').addEventListener('submit', function(e) {
+    document.getElementById('quizForm').addEventListener('submit', async function(e) {
         e.preventDefault(); 
         
-        // Record the end timestamp immediately upon click
         endTime = new Date();
-        
-        // Calculate total time elapsed in seconds
         const timeElapsedSeconds = Math.round((endTime - startTime) / 1000);
         
         let score = 0;
@@ -198,22 +239,36 @@
             }
         });
 
-        // Hide the form
+        // Hide the quiz form
         document.getElementById('quizForm').style.display = 'none';
 
-        // Format and display the final breakdown
+        // Render UI baseline results early
         const resultDiv = document.getElementById('result');
         resultDiv.style.display = 'block';
+        resultDiv.className = (score >= 7) ? 'success' : 'fail';
         resultDiv.innerHTML = `
-            <strong>Test Complete!</strong><br>
+            <strong>Test Complete, ${userName}!</strong><br>
             • Score: <b>${score} out of ${TOTAL_QUESTIONS}</b><br>
-            • Time Taken: <b>${timeElapsedSeconds} seconds</b>
+            • Time Taken: <b>${timeElapsedSeconds} seconds</b><br>
+            <span id="dbStatus" class="saving-text">Saving score securely to the cloud...</span>
         `;
         
-        if (score >= 7) {
-            resultDiv.className = 'success';
-        } else {
-            resultDiv.className = 'fail';
+        // 4. Write data to Firebase Firestore Database
+        try {
+            await addDoc(collection(db, "quiz_scores"), {
+                name: userName,
+                score: score,
+                totalQuestions: TOTAL_QUESTIONS,
+                timeSeconds: timeElapsedSeconds,
+                timestamp: new Date()
+            });
+            
+            document.getElementById('dbStatus').innerHTML = "✅ Score successfully saved to Leaderboard database!";
+            document.getElementById('dbStatus').style.color = "#155724";
+        } catch (error) {
+            console.error("Firebase save error: ", error);
+            document.getElementById('dbStatus').innerHTML = "⚠️ Finished, but failed to upload score to cloud.";
+            document.getElementById('dbStatus').style.color = "#721c24";
         }
     });
 </script>
