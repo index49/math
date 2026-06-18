@@ -111,21 +111,34 @@
     }
 
     // 2. Fetch data from Firestore
+    // Alternative Function: Sorts data in the browser so no Firebase Index is needed!
     async function fetchLeaderboard() {
         const body = document.getElementById('leaderboardBody');
         try {
-            const q = query(
-                collection(db, "quiz_scores"), 
-                orderBy("score", "desc"), 
-                orderBy("timeSeconds", "asc"),
-                limit(10)
-            );
-            
+            // Just get the collection without sorting rules
+            const q = query(collection(db, "quiz_scores"));
             const querySnapshot = await getDocs(q);
-            let rank = 1;
-
+            
+            // 1. Pull all documents into a normal JavaScript array
+            let scoresArray = [];
             querySnapshot.forEach((doc) => {
-                const data = doc.data();
+                scoresArray.push(doc.data());
+            });
+
+            // 2. Let the browser sort them (Highest score first, then lowest time)
+            scoresArray.sort((a, b) => {
+                if (b.score !== a.score) {
+                    return b.score - a.score; // Higher score wins
+                }
+                return a.timeSeconds - b.timeSeconds; // Lower time wins on ties
+            });
+
+            // 3. Limit to top 10 items manually
+            const topTen = scoresArray.slice(0, 10);
+
+            // 4. Build the table rows
+            let rank = 1;
+            topTen.forEach((data) => {
                 const row = document.createElement('tr');
                 const rankClass = rank <= 3 ? 'class="top-three"' : '';
                 
@@ -144,7 +157,7 @@
 
         } catch (error) {
             console.error("Leaderboard loading failed: ", error);
-            document.getElementById('loadingText').innerText = "❌ Index required. Please build the index in Firebase.";
+            document.getElementById('loadingText').innerText = "❌ Error connecting to database.";
         }
     }
 
